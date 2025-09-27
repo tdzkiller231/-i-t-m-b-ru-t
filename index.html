@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trắc Nghiệm Vui</title>
+    <!-- Tải Tailwind CSS cho styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Thiết lập font Inter, mặc định cho các yếu tố */
+        :root {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center p-4">
+
+    <!-- Container chính của Quiz -->
+    <div id="quiz-container" class="bg-white p-6 md:p-10 rounded-xl shadow-2xl w-full max-w-lg">
+        
+        <h1 class="text-3xl font-extrabold text-blue-800 mb-6 text-center">Kiểm Tra Kiến Thức Chung</h1>
+        
+        <!-- Khu vực câu hỏi -->
+        <div class="bg-blue-50 p-5 rounded-lg mb-8 border-l-4 border-blue-500">
+            <p class="text-xl font-semibold text-gray-800">
+                1. Câu hỏi: <span id="question-text">Ai là bố của con em Thu Trang?</span>
+            </p>
+        </div>
+
+        <!-- Khu vực các tùy chọn trả lời -->
+        <div id="options-container" class="space-y-4">
+            <!-- Tất cả các đáp án đều có data-correct="true" để mọi lựa chọn đều được chúc mừng -->
+            
+            <label class="option-label block cursor-pointer">
+                <input type="radio" name="answer" value="A" data-correct="true" class="hidden peer">
+                <div class="p-4 border-2 border-gray-200 rounded-lg transition duration-300 hover:bg-blue-100 peer-checked:bg-blue-200 peer-checked:border-blue-500 flex items-center">
+                    <span class="font-bold text-blue-600 mr-3">A.</span> Bé Bi
+                </div>
+            </label>
+
+            <label class="option-label block cursor-pointer">
+                <input type="radio" name="answer" value="B" data-correct="true" class="hidden peer">
+                <div class="p-4 border-2 border-gray-200 rounded-lg transition duration-300 hover:bg-blue-100 peer-checked:bg-blue-200 peer-checked:border-blue-500 flex items-center">
+                    <span class="font-bold text-blue-600 mr-3">B.</span> Con mẹ Hằng
+                </div>
+            </label>
+
+            <label class="option-label block cursor-pointer">
+                <input type="radio" name="answer" value="C" data-correct="true" class="hidden peer">
+                <div class="p-4 border-2 border-gray-200 rounded-lg transition duration-300 hover:bg-blue-100 peer-checked:bg-blue-200 peer-checked:border-blue-500 flex items-center">
+                    <span class="font-bold text-blue-600 mr-3">C.</span> Ghệ em Thu Phương
+                </div>
+            </label>
+
+            <label class="option-label block cursor-pointer">
+                <input type="radio" name="answer" value="D" data-correct="true" class="hidden peer">
+                <div class="p-4 border-2 border-gray-200 rounded-lg transition duration-300 hover:bg-blue-100 peer-checked:bg-blue-200 peer-checked:border-blue-500 flex items-center">
+                    <span class="font-bold text-blue-600 mr-3">D.</span> Bại tướng của Trọng Nguyễn
+                </div>
+            </label>
+
+        </div>
+        
+        <!-- Khu vực hiển thị kết quả và nút quay lại -->
+        <div id="feedback-area" class="mt-8 hidden">
+            <div id="result-message" class="p-4 rounded-lg text-center font-bold mb-4 transition duration-300">
+                <!-- Kết quả sẽ hiển thị ở đây -->
+            </div>
+            <button id="reset-button" class="w-full bg-yellow-500 hover:bg-yellow-600 text-white font-bold py-3 rounded-lg shadow-lg transition duration-300 transform hover:scale-[1.01]">
+                ⬅️ Chọn Lại Đáp Án
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // Lấy các phần tử DOM cần thiết
+        const feedbackArea = document.getElementById('feedback-area');
+        const resultMessage = document.getElementById('result-message');
+        const resetButton = document.getElementById('reset-button');
+        const radioInputs = document.querySelectorAll('input[name="answer"]');
+
+        // Hàm để reset trạng thái quiz
+        function resetQuiz() {
+            // Ẩn khu vực kết quả và reset nội dung
+            feedbackArea.classList.add('hidden');
+            resultMessage.textContent = '';
+
+            // Xóa chọn radio button
+            radioInputs.forEach(radio => {
+                radio.checked = false;
+            });
+
+            // Xóa các lớp feedback màu sắc khỏi tất cả các div tùy chọn
+            document.querySelectorAll('.option-label > div').forEach(div => {
+                div.classList.remove('bg-green-200', 'border-green-500', 'bg-red-200', 'border-red-500');
+                div.classList.add('border-gray-200'); // Khôi phục border mặc định
+            });
+        }
+
+        // Hàm xử lý khi người dùng chọn đáp án (kích hoạt ngay lập tức)
+        function handleAnswerSelection(event) {
+            // 1. Reset feedback cho tất cả các tùy chọn trước khi áp dụng feedback mới
+            document.querySelectorAll('.option-label > div').forEach(div => {
+                div.classList.remove('bg-red-200', 'border-red-500', 'bg-green-200', 'border-green-500');
+                div.classList.add('border-gray-200');
+            });
+            
+            const selectedOption = event.target;
+            const selectedDiv = selectedOption.nextElementSibling; // Lấy div hiển thị câu trả lời
+
+            // 2. Kiểm tra đáp án (Tất cả đều đúng theo yêu cầu)
+            const isCorrect = selectedOption.dataset.correct === 'true';
+            
+            // 3. Hiển thị khu vực kết quả
+            feedbackArea.classList.remove('hidden');
+            
+            // 4. Áp dụng styling và thông báo
+            if (isCorrect) {
+                // Đáp án luôn được coi là đúng
+                resultMessage.classList.remove('bg-red-100', 'text-red-800', 'bg-yellow-100', 'text-yellow-800');
+                resultMessage.classList.add('bg-green-100', 'text-green-800');
+                
+                // Thông báo chúc mừng
+                resultMessage.textContent = 'Chuẩn rùi, đây chính là bố của con em Thu Trang 🎉 Chúc mừng bạn!';
+                
+                // Đổi màu đáp án đã chọn thành màu xanh lá (đúng)
+                selectedDiv.classList.remove('border-gray-200', 'hover:bg-blue-100', 'peer-checked:bg-blue-200');
+                selectedDiv.classList.add('bg-green-200', 'border-green-500');
+            } 
+        }
+
+        // Gắn sự kiện 'change' (khi một radio được chọn) cho tất cả các input radio
+        radioInputs.forEach(radio => {
+            radio.addEventListener('change', handleAnswerSelection);
+        });
+
+        // Gắn sự kiện click cho nút reset
+        resetButton.addEventListener('click', resetQuiz);
+    </script>
+</body>
+</html>
